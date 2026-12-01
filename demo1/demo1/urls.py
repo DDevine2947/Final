@@ -15,8 +15,7 @@ Including another URLconf
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
 from django.contrib import admin
-from django.urls import path
-from home import views
+from django.urls import path, include
 from django.conf import settings
 from django.conf.urls.static import static
 import os
@@ -26,7 +25,7 @@ load_dotenv()
 
 urlpatterns = [
     path(os.getenv('ADMIN_URL'), admin.site.urls),
-    path('home', views.home),
+    path('home/', include('home.urls')),
 ]
 
 if settings.DEBUG:
