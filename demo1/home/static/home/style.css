@@ -1,0 +1,36 @@
+/*sets the default styles for the whole webpage */
+body {
+    background-color: #e6dfdf;
+    color: #0c3553;
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 0;
+}
+
+/* Makes the main 60% of the viewport height */
+main {
+    min-height: 60vh;
+}
+
+/* style for the footer */
+footer {
+    background-color: #16354a;
+    color: white;
+    padding: 30px 0 10px;
+    margin-top: 40px;
+}
+
+.navbar {
+    background: linear-gradient(to right, red, blue);
+}
+
+/* styles the website name */
+.navbar-brand {
+    font-size: 1.5rem;
+    font-weight: bold;
+}
+
+/* sets the color of the nav links */
+.navbar .nav-link {
+    color: white;
+}

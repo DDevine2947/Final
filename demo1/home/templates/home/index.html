@@ -1,11 +1,12 @@
-<!DOCTYPE html>
-<html>
-    <head>
-        <title>AquaDevine</title>
-    </head>
-    <body>
+{% extends 'home/base.html' %}
 
-        <h1>Welcome to AquaDevine</h1>
-        <p>Your online pool supplies store.</p>
-    </body>
-</html>
+{% block title %}Home | AquaDevine Pools {% endblock %}
+
+{% block content %}
+
+<div class="container mt-5">
+    <h1>Welcome to AquaDevine</h1>
+    <p>Your online pool supplies store.</p>
+</div>
+
+{% endblock %}
