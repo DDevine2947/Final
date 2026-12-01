@@ -1,0 +1,103 @@
+{% extends 'home/base.html' %}
+
+{% block title %}Products | AquaDevine Pools{% endblock %}
+
+{% block content %}
+
+<div class="container mt-5 mb-5">
+
+    <h1 class="mb-4">Our Products</h1>
+
+    <form method="GET" class="row mb-4">
+
+        <div class="col-md-4">
+            <label for="search" class="form-label">Search Products</label>
+
+            <input type="text" name="search" id="search" class="form-control" placeholder="Search for your product" value="{{ search_query|default:'' }}">
+        </div>
+        <div class="col-md-4">
+            <label for="category" class="form-label">Category</label>
+
+            <select name="category" id="category" class="form-select">
+                <option value="">All Categories</option>
+
+                {% for category in categories %}
+                    <option value="{{ category.id }}">
+                        {{ category.name }}
+                    </option>
+                {% endfor %}
+                
+            </select>
+        </div>
+
+        <div class="col-md-4">
+            <label for="subcategory" class="form-label">Subcategory</label>
+
+            <select name="subcategory" id="subcategory" class="form-select">
+                <option value="">All Subcategories</option>
+
+                {% for category in categories %}
+                    {% for subcategory in category.subcategory_set.all %}
+                        <option value="{{ subcategory.id }}">
+                            {{ subcategory.name }}
+                        </option>
+                    {% endfor %}
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="col-md-4">
+            <label for="min_price" class="form-label">Minimum Price</label>
+            <input type="number" name="min_price" id="min_price" class="form-control" min="0" step="1.00" value="{{ min_price|default:'' }}" placeholder="Minimum price">
+        </div>
+
+        <div class="col-md-4">
+            <label for="max_price" class="form-label">Maximum Price</label>
+            <input type="number" name="max_price" id="max_price" class="form-control" min="0" step="1.00" value="{{ max_price|default:'' }}" placeholder="Maximum Price">
+        </div>
+
+        <div class="col-md-4 d-flex align-items-end">
+            <button type="submit" class="btn btn-primary">
+                Filter Products
+            </button>
+        </div>
+    </form>
+
+    <div class="row">
+        {% for product in products %}
+
+        <div class="col-md-4 mb-4">
+            <div class="card h-100">
+
+                {% if product.image %}
+                    <img src="{{ product.image.url }}" class="card-img-top" alt="{{product.name }}">
+                {% endif %}
+
+                <div class="card-body">
+                    <h5 class="card-title">{{ product.name }}</h5>
+
+                    <p class="card-text">{{ product.description }}</p>
+
+                    <p class="card-text">
+                        Category: {{ product.category.name }}
+                    </p>
+
+                    <p class="card-text">
+                        Price: ${{ product.price }}
+                    </p>
+
+                    <p class="card-text">
+                        Stock: {{ product.stock }}
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        {% empty %}
+
+            <p>No products are available at this time.</p>
+        {% endfor %}
+    </div>
+</div>
+
+{% endblock %}
