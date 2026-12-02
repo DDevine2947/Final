@@ -3,7 +3,8 @@ from .models import Product, Category
 from django.db.models import Q
 from django.shortcuts import render, redirect
 from .forms import RegisterForm
-from django.contrib.auth import authenticate, login
+from django.contrib.auth import authenticate, login, logout
+from django.contrib.auth.decorators import login_required
 # Create your views here.
 
 def home(request):
@@ -76,3 +77,12 @@ def user_login(request):
             login(request, user)
             return redirect('home:index')
     return render(request, 'home/login.html')
+
+def user_logout(request):
+    if request.method == "POST":
+        logout(request)
+        return redirect('home:index')
+
+@login_required
+def dashboard(request):
+    return render(request, 'home/dashboard.html')
