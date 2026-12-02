@@ -1,6 +1,9 @@
 from django.shortcuts import render
 from .models import Product, Category
 from django.db.models import Q
+from django.shortcuts import render, redirect
+from .forms import RegisterForm
+from django.contrib.auth import authenticate, login
 # Create your views here.
 
 def home(request):
@@ -44,3 +47,32 @@ def products(request):
         'min_price': min_price,
         'max_price': max_price,
     })
+
+
+
+def register(request):
+    if request.method == "POST":
+        form = RegisterForm(request.POST)
+
+        if form.is_valid():
+            form.save()
+            return redirect('home:index')
+        
+    else:
+        form = RegisterForm()
+
+        return render(request, 'home/register.html', {
+            'form': form
+        })
+    
+def user_login(request):
+    if request.method == "POST":
+        username = request.POST.get('username')
+        password = request.POST.get('password')
+
+        user = authenticate(request, username=username, password=password)
+
+        if user is not None:
+            login(request, user)
+            return redirect('home:index')
+    return render(request, 'home/login.html')
