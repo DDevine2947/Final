@@ -1,0 +1,18 @@
+{% extends 'home/base.html' %}
+{% block title %}Register | AquaDevine {% endblock %}
+{% block content %}
+<div class="container mt-5 mb-5">
+    <h1>Create Your Account</h1>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        {{ form }}
+
+        <button type="submit" class="btn btn-primary">
+            Submit
+        </button>
+    </form>
+</div>
+
+{% endblock %}
