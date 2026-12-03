@@ -1,0 +1,30 @@
+{% extends 'home/base.html' %}
+
+{% block title %} Add Category | AquaDevine{% endblock %}
+
+{% block content %}
+
+<div class="container mt-5 mb-5">
+
+    <h1>Add Category</h1>
+
+    <form method="POST" action="{% url 'home:add_category' %}">
+        {% csrf_token %}
+
+        <div class="mb-3">
+            <label class="form-label">Category Name</label>
+            <input type="text" name="name" class="form-control" required>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Description</label>
+            <textarea name="description" class="form-control" required>
+
+            </textarea>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Add</button>
+        <a href="{% url 'home:manage_categories' %}" class="btn btn-secondary">Cancel</a>
+    </form>
+</div>
+{% endblock %}

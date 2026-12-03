@@ -1,0 +1,62 @@
+{% extends 'home/base.html' %}
+
+{% block title %}Manage Categories | AquaDevine{% endblock %} 
+
+{% block content %}
+
+<div class="container mt-5 mb-5">
+
+    <h1>Manage Categories</h1>
+
+    <a href="{% url 'home:add_category' %}" class="btn btn-primary mb-3">
+        Add Category
+    </a>
+
+    <table class="table table-striped">
+
+        <thead>
+            <tr>
+                <th>
+                    Category Name
+                </th>
+                <th>
+                    Description
+                </th>
+                <th>
+                    Actions
+                </th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for category in categories %}
+                <tr>
+                    <td>
+                        {{ category.name }}
+                    </td>
+                    <td>
+                        {{ category.description }}
+                    </td>
+                    <td>
+                        <a href="{% url 'home:edit_category' category.id %}" class="btn btn-sm btn-warning">
+                            edit
+                        </a>
+
+                        <a href="{% url 'home:delete_category' category.id %}" class="btn btn-sm btn-danger">
+                            Delete
+                        </a>
+                    </td>
+
+                </tr>
+            {% empty %}
+                <tr>
+                    <td colspan="3">
+                        You have no categories
+                    </td>
+                {% endfor %}
+                </tr>
+        </tbody>
+    </table>
+</div>
+
+{% endblock %}
