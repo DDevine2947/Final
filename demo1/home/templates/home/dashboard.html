@@ -18,6 +18,10 @@
 
     <a href="{% url 'home:products' %}" class="btn btn-primary">Browse Our Products</a>
 
+
+    {% if perms.home.view_product %}
+        <a href="{% url 'home:manage_products' %}" class="btn btn-primary">Manage Prodcuts</a>
+    {% endif %}
 </div>
 
 {% endblock %}

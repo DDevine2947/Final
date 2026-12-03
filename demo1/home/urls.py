@@ -7,8 +7,12 @@ app_name = 'home'
 urlpatterns = [
     path('', views.home, name='index'),
     path('products/', views.products, name='products'),
-    path('register/', views.register, name='register'),
+    path('signUp/', views.signUp, name='signUp'),
     path('login/', views.user_login, name='login'),
     path('logout/', views.user_logout, name='logout'),
     path('dashboard/', views.dashboard, name='dashboard'),
+    path('manage-products/', views.manage_products, name='manage_products'),
+    path('add-product/', views.add_product, name='add_product'),
+    path('edit-product/<int:product_id>/', views.edit_product, name='edit_product'),
+    path('delete-product/<int:product_id>/', views.delete_product, name='delete_product'),
 ]

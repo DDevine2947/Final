@@ -1,10 +1,10 @@
 from django.shortcuts import render
-from .models import Product, Category
+from .models import Product, Category, Subcategory
 from django.db.models import Q
 from django.shortcuts import render, redirect
-from .forms import RegisterForm
+from .forms import signUpForm
 from django.contrib.auth import authenticate, login, logout
-from django.contrib.auth.decorators import login_required
+from django.contrib.auth.decorators import permission_required, login_required
 # Create your views here.
 
 def home(request):
@@ -51,18 +51,18 @@ def products(request):
 
 
 
-def register(request):
+def signUp(request):
     if request.method == "POST":
-        form = RegisterForm(request.POST)
+        form = signUpForm(request.POST)
 
         if form.is_valid():
             form.save()
             return redirect('home:index')
         
     else:
-        form = RegisterForm()
+        form = signUpForm()
 
-        return render(request, 'home/register.html', {
+        return render(request, 'home/signUp.html', {
             'form': form
         })
     
@@ -86,3 +86,88 @@ def user_logout(request):
 @login_required
 def dashboard(request):
     return render(request, 'home/dashboard.html')
+
+@login_required
+@permission_required('home.view_product', raise_exception=True)
+def manage_products(request):
+    products = Product.objects.all()
+
+    return render(request, 'home/manage.html', {
+        'products': products
+    })
+
+@login_required
+@permission_required('home.add_product', raise_exception=True)
+def add_product(request):
+    categories = Category.objects.all()
+    subcategories = Subcategory.objects.all()
+
+    if request.method == "POST":
+        name = request.POST.get('name')
+        description = request.POST.get('description')
+        price = request.POST.get('price')
+        category_id = request.POST.get('category')
+        subcategory_id = request.POST.get('subcategory')
+        stock = request.POST.get('stock')
+        image = request.FILES.get('image')
+
+        product = Product(
+            name=name,
+            description=description,
+            price=price,
+            category_id=category_id,
+            subcategory_id=subcategory_id if subcategory_id else None,
+            stock=stock,
+            image=image
+
+        )
+
+        product.save()
+        return redirect('home:manage_products')
+
+    return render(request, 'home/addProduct.html', {
+        'categories': categories,
+        'subcategories': subcategories
+    
+    })
+
+@login_required
+@permission_required('home.change_product', raise_exception=True)
+def edit_product(request, product_id):
+    product = Product.objects.get(id=product_id)
+    categories = Category.objects.all()
+    subcategories = Subcategory.objects.all()
+
+    if request.method == "POST":
+        product.name = request.POST.get('name')
+        product.description = request.POST.get('description')
+        product.price = request.POST.get('price')
+        product.category_id = request.POST.get('category')
+        subcategory_id = request.POST.get('subcategory')
+        product.subcategory_id = subcategory_id if subcategory_id else None
+        product.stock = request.POST.get('stock')
+        image = request.FILES.get('image')
+        if image:
+            product.image = image
+
+        product.save()
+
+        return redirect('home:manage_products')
+    
+    return render(request, 'home/editProduct.html', {
+        'product': product,
+        'categories': categories,
+        'subcategories': subcategories
+    })
+
+@login_required
+@permission_required('home.delete_product', raise_exception=True)
+def delete_product(request, product_id):
+    product = Product.objects.get(id=product_id)
+
+    if request.method == "POST":
+        product.delete()
+        return redirect('home:manage_products')
+    return render(request, 'home/delete.html', {
+        'product': product
+    })

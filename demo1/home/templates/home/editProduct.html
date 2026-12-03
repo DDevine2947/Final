@@ -1,0 +1,84 @@
+{% extends 'home/base.html' %}
+
+{% block title %}Edit Product | AquaDevine{% endblock %}
+
+{% block content %}
+
+<div class="container mt-5 mb-5">
+
+    <h1>Edit Products</h1>
+
+    <form method="POST" enctype="multipart/form-data" action="{% url 'home:edit_product' product.id %}">
+
+        {% csrf_token %}
+
+        <div class="mb-3">
+            <label class="form-label">Product Name</label>
+            <input type="text" name="name" class="form-control" value="{{ product.name }}" required>
+
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Description</label>
+            <textarea name="description" class="form-control" required>{{ product.description }}</textarea>
+
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Price</label>
+            <input type="number" name="price" step="0.01" class="form-control" value="{{ product.price }}" required>
+
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Category</label>
+            <select name="category" class="form-control" required>
+                {% for category in categories %}
+                    <option value="{{ category.id }}" {% if product.category_id == category.id %}selected{% endif %}>
+                        {{ category.name }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Subcategory</label>
+            <select name="subcategory" class="form-control">
+                <option value="">Select Subcategory</option>
+                {% for subcategory in subcategories %}
+                    <option value="{{ subcategory.id }}" {% if product.subcategory_id == subcategory.id %}selected{% endif %}>
+                        {{ subcategory.name }}
+                    </option>
+                {% endfor %}
+
+            </select>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Stock</label>
+            <input type="number" name="stock" class="form-control" value="{{ product.stock }}" required>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Current Image</label>
+            {% if product.image %}
+                <p>{{ product.image.name }}</p>
+            {% else %}
+                <p>No image saved</p>
+            {% endif %}
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Upload an Image</label>
+            <input type="file" name="image" class="form-control" accept="image/*">
+
+        </div>
+
+        <button type="submit" class="btn btn-primary">Save Changes</button>
+
+        <a href="{% url 'home:manage_products' %}" class="btn btn-secondary">Cancel</a>
+
+    </form>
+</div>
+
+{% endblock %}
