@@ -97,6 +97,59 @@ def manage_products(request):
     })
 
 @login_required
+@permission_required('home.view_category', raise_exception=True)
+def manage_categories(request):
+    categories = Category.objects.all()
+
+    return render(request, 'home/categories.html', {
+        'categories': categories
+    })
+
+@login_required
+@permission_required('home.add_category', raise_exception=True)
+def add_category(request):
+    if request.method == "POST":
+        name = request.POST.get('name')
+        description = request.POST.get('description')
+        category = Category(
+            name=name,
+            description=description
+        )
+
+        category.save()
+
+        return redirect('home:manage_categories')
+    return render(request, 'home/addCategory.html')
+
+@login_required
+@permission_required('home.change_category', raise_exception=True)
+def edit_category(request, category_id):
+    category = Category.objects.get(id=category_id)
+
+    if request.method == "POST":
+        category.name = request.POST.get('name')
+        category.description = request.POST.get('description')
+
+        category.save()
+
+        return redirect('home:manage_categories')
+    return render(request, 'home/editCategory.html', {
+        'category': category
+    })
+
+@login_required
+@permission_required('home.delete_category', raise_exception=True)
+def delete_category(request, category_id):
+    category = Category.objects.get(id=category_id)
+
+    if request.method == "POST":
+        category.delete()
+        return redirect('home:manage_categories')
+    return render(request, 'home/deleteCategory.html', {
+        'category': category
+    })
+
+@login_required
 @permission_required('home.add_product', raise_exception=True)
 def add_product(request):
     categories = Category.objects.all()
