@@ -1,8 +1,8 @@
 from django.shortcuts import render
-from .models import Product, Category, Subcategory
+from .models import Product, Category, Subcategory, shoppingCart, cartItem, Order, OrderItem
 from django.db.models import Q
 from django.shortcuts import render, redirect
-from .forms import signUpForm
+from .forms import signUpForm, ProfileForm
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import permission_required, login_required
 # Create your views here.

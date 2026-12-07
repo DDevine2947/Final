@@ -19,6 +19,11 @@ class signUpForm(forms.ModelForm):
             user.save()
 
         return user
+
+class ProfileForm(forms.ModelForm):
+    class Meta:
+        model = User
+        fields = ['username', 'first_name', 'last_name', 'email']
     
     def clean(self):
         cleaned_data = super().clean()
