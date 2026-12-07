@@ -89,6 +89,19 @@
                     <p class="card-text">
                         Stock: {{ product.stock }}
                     </p>
+
+                    {% if user.is_authenticated %}
+                        <form method="POST" action="{% url 'home:add_to_cart' product.id %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-primary">
+                                Add to cart
+                            </button>
+                        </form>
+                    {% else %}
+                        <a href="{% url 'home:login' %}" class="btn btn-primary">
+                            You need to login first
+                        </a>
+                    {% endif %}
                 </div>
             </div>
         </div>

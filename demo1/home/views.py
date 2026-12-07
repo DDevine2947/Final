@@ -224,3 +224,112 @@ def delete_product(request, product_id):
     return render(request, 'home/delete.html', {
         'product': product
     })
+
+@login_required
+def profile(request):
+    if request.method == "POST":
+        form = ProfileForm(request.POST, instance=request.user)
+        if form.is_valid():
+            form.save()
+            return redirect('home:dashboard')
+        
+    else:
+        form = ProfileForm(instance=request.user)
+
+    return render(request, 'home/profile.html', {'form': form})
+
+@login_required
+def view_cart(request):
+    cart, created = shoppingCart.objects.get_or_create(
+        user=request.user
+    )
+
+    cart_items = cartItem.objects.filter(cart=cart)
+
+    total = 0 
+
+    for item in cart_items:
+        total += item.product.price * item.quantity
+    
+    return render(request, 'home/cart.html', {
+        'cart_items': cart_items,
+        'total': total
+    })
+
+@login_required
+def add_to_cart(request, product_id):
+    if request.method == "POST":
+        
+        product = Product.objects.get(id=product_id)
+        cart, created = shoppingCart.objects.get_or_create(
+            user=request.user
+        )
+
+        cart_item, created = cartItem.objects.get_or_create(
+            cart=cart,
+            product=product
+        )
+
+        if not created:
+            cart_item.quantity += 1
+            cart_item.save()
+
+    return redirect('home:products')
+
+@login_required
+def remove_from_cart(request, item_id):
+    if request.method == "POST":
+        cart_item = cartItem.objects.get(
+            id=item_id,
+            cart__user=request.user
+        )
+        cart_item.delete()
+    return redirect('home:cart')
+
+@login_required
+def update_cart(request, item_id):
+    if request.method == "POST":
+        cart_item = cartItem.objects.get(
+            id=item_id,
+            cart__user=request.user
+        )
+        quantity = int(request.POST.get('quantity'))
+        if quantity > 0:
+            cart_item.quantity = quantity
+            cart_item.save()
+    return redirect('home:cart')
+
+@login_required
+def checkout(request):
+    if request.method == "POST":
+        cart = shoppingCart.objects.get(user=request.user)
+        cart_items = cartItem.objects.filter(cart=cart)
+
+        if cart_items.exists():
+            total = 0
+            for item in cart_items:
+                total += item.product.price * item.quantity
+
+            order = Order.objects.create(
+                user=request.user,
+                total=total
+            )
+
+            for item in cart_items:
+                OrderItem.objects.create(
+                    order=order,
+                    product=item.product,
+                    quantity=item.quantity
+                )
+            cart_items.delete()
+
+            return redirect('home:order_history')
+    return redirect('home:cart')
+
+@login_required
+def order_history(request):
+    orders = Order.objects.filter(user=request.user).order_by('-date_ordered')
+
+    return render(request, 'home/order_history.html', {
+        'orders': orders
+    })
