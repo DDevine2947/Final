@@ -1,10 +1,11 @@
 from django.shortcuts import render
-from .models import Product, Category, Subcategory, shoppingCart, cartItem, Order, OrderItem
+from .models import Product, Category, Subcategory, shoppingCart, cartItem, Order, OrderItem, Review, searchHistory 
 from django.db.models import Q
 from django.shortcuts import render, redirect
 from .forms import signUpForm, ProfileForm
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import permission_required, login_required
+from django.http import JsonResponse
 # Create your views here.
 
 def home(request):
@@ -26,6 +27,13 @@ def products(request):
 
     search_query = request.GET.get('search')
 
+    if request.user.is_authenticated and search_query:
+        search = searchHistory(
+            user=request.user,
+            search_query=search_query
+        )
+        search.save()
+
     if search_query:
         product_list = product_list.filter(
             Q(name__icontains=search_query) |
@@ -41,12 +49,36 @@ def products(request):
     if max_price:
         product_list = product_list.filter(price__lte=max_price)
     
+    recommended_products = Product.objects.none()
+
+    if request.user.is_authenticated:
+        searches = searchHistory.objects.filter(user=request.user)
+        searched_products = Product.objects.none()
+        for search in searches:
+            matching_products = Product.objects.filter(
+                Q(name__icontains=search.search_query) |
+                Q(description__icontains=search.search_query)
+            )
+
+            searched_products = searched_products | matching_products
+        
+
+        highly_rated_products = Product.objects.filter(
+            review__user=request.user,
+            review__rating__gte=4
+        )
+
+        recommended_products = (
+            searched_products | highly_rated_products
+        ).distinct()[:5]
+    
     return render(request, 'home/products.html', {
         'products': product_list,
         'categories': categories,
         'search_query': search_query,
         'min_price': min_price,
         'max_price': max_price,
+        'recommended_products': recommended_products,
     })
 
 
@@ -62,8 +94,8 @@ def signUp(request):
     else:
         form = signUpForm()
 
-        return render(request, 'home/signUp.html', {
-            'form': form
+    return render(request, 'home/signUp.html', {
+        'form': form
         })
     
 def user_login(request):
@@ -330,6 +362,36 @@ def checkout(request):
 def order_history(request):
     orders = Order.objects.filter(user=request.user).order_by('-date_ordered')
 
-    return render(request, 'home/order_history.html', {
+    return render(request, 'home/orderHistory.html', {
         'orders': orders
     })
+
+@login_required
+def add_review(request, product_id):
+    if request.method == "POST":
+        product = Product.objects.get(id=product_id)
+        rating = request.POST.get('rating')
+        comment = request.POST.get('comment')
+
+        if not rating or not comment:
+            return JsonResponse({'error': "Complete all fields"}, status=400)
+        
+        rating = int(rating)
+
+        if rating < 1 or rating > 5:
+            return JsonResponse({'error': "Please rate between 1 and 5"}, status=400)
+        
+        review = Review(
+            user=request.user,
+            product=product,
+            rating=rating,
+            comment=comment
+        )
+
+        review.save()
+
+        return JsonResponse({'message': "Review submitted!"})
+    return JsonResponse({'error': 'Invalid Request'}, status=405)
+
+def contact(request):
+    return render(request, 'home/contact.html')
