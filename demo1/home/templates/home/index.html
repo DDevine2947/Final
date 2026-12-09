@@ -1,12 +1,111 @@
 {% extends 'home/base.html' %}
+{% load static %}
 
 {% block title %}Home | AquaDevine Pools {% endblock %}
 
 {% block content %}
+<!--Welcome section -->
+<div class="home-hero">
+    <div class="container">
+        <h1>Welcome to AquaDevine</h1>
+        <p>Your online pool supplies store.</p>
+        <P>
+            Find the products you need to keep your pool clear, clean, and ready to be enjoyed
+        </P>
 
-<div class="container mt-5">
-    <h1>Welcome to AquaDevine</h1>
-    <p>Your online pool supplies store.</p>
+        <a href="{% url 'home:products' %}" class="btn btn-primary btn-lg">Shop our Products</a>
+    </div>
+</div>
+
+<!-- About section-->
+ <div class="container mt-5 mb-5">
+    <div class="text-center mb-5">
+        <h2>About AquaDevine</h2>
+
+        <p class="home-description"> At AquaDevine, we are dedicated to helping pool owners find the
+            supplies and products they need to maintain their swimming pools.
+            From cleaning supplies to pool maintenance equipment, we make it
+            easier to keep your pool in great condition</p>
+    </div>
+
+    <!-- Pool images -->
+     <div class="row g-4">
+        <div class="col-md-4">
+            <div class="card h-100">
+                <img src="{% static 'home/images/CleanPool.jpg' %}" class="card-img-top" alt="clean swimming pool">
+                <div class="card-body text-center">
+                    <h5 class="card-title">Pool Care</h5>
+                    <p class="card-text">
+                        Find products to help keep your swimming pool clean and clear
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card h-100">
+                <img src="{% static 'home/images/PoolCleaning.webp' %}" class="card-img-top" alt="Pool being cleaned">
+                <div class="card-body text-center">
+                    <h5 class="card-title">Pool CLeaning</h5>
+                    <p class="card-text">Explore supplies that make your pool cleaning easier</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100">
+                 <img src="{% static 'home/images/swimming_pool_maintenance.jpg' %}" class="card-img-top" alt="Pool maintenance work">
+                 <div class="card-body text-center">
+                    <h5 class= "card-title">Pool Maintenance</h5>
+                    <p class="card-text">Get the equipment you need to maintain your pool</p>
+                 </div>
+            </div>
+        </div>
+     </div>
+ </div>
+
+<div class="container mt-5 mb-5">
+
+    <div class="text-center mb-5">
+        <h2>Meet Our Team</h2>
+        <p>Get to know the team behind AquaDevine</p>
+    </div>
+
+    <div class="row g-4">
+
+        <div class="col-md-4">
+            <div class="card h-100 text-center">
+                <img src="{% static 'home/images/TeamMember1.jpg' %}"
+                        class="card-img-top"
+                        alt="Joseph Petrosino">
+                <div class="card-body">
+                    <h5 class="card-title">Joseph Petrosino</h5>
+                    <p class="card-text">Project Manager</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card h-100 text-center">
+                <img src="{% static 'home/images/teammember2.jpg' %}" class="card-img-top" alt="Andrew Pizzardi">
+                <div class="card-body">
+                    <h5 class="card-title">Andrew Pizzardi</h5>
+                    <p class="card-text">Pool Designer</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card h-100 text-center">
+                <img src="{% static 'home/images/teammember3.jpg' %}" class="card-img-top" alt="Dylan Devine">
+                <div class="card-body">
+                    <h5 class="card-title">Dylan Devine</h5>
+                    <p class="card-text">Web Developer</p>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
 </div>
 
 {% endblock %}

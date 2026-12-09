@@ -1,0 +1,50 @@
+{% extends 'home/base.html' %}
+
+{% block title %} Order History | AquaDevine{% endblock %}
+
+{% block content %}
+
+<div class="container mt-5 mb-5">
+    <h1>Order History</h1>
+
+    {% if orders %}
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>
+                        Order Number
+                    </th>
+                    <th>
+                        Date Ordered
+                    </th>
+                    <th>
+                        Total
+                    </th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for order in orders %}
+                    <tr>
+                        <td>
+                            {{ order.id }}
+                        </td>
+                        <td>
+                            {{ order.date_ordered }}
+                        </td>
+                        <td>
+                            ${{ order.total }}
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p> You havent placed any orders yet</p>
+    {% endif %}
+
+    <a href="{% url 'home:products' %}" class="btn btn-primary">
+        Browse Our Products
+    </a>
+</div>
+
+{% endblock %}

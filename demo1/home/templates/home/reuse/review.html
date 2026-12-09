@@ -1,0 +1,41 @@
+<div class="mt-3">
+    <h5>Customer Reviews</h5>
+
+    {% for review in product.review_set.all %}
+        <div class="border rounded p-3 mb-2">
+            <strong>{{ review.user.username }}</strong>
+            <p>Rating: {{ review.rating }}</p>
+            <p>{{ review.comment }}</p>
+        </div>
+    {% empty %}
+        <p>No reviews yet</p>
+    {% endfor %}
+
+    {% if user.is_authenticated %}
+        <form class="review-form" data-review-url="{% url 'home:add_review' product.id %}">
+            {% csrf_token %}
+
+            <div class="mb-2">
+                <label>Rating</label>
+                <select name="rating" class="form-self" required>
+                    <option value="">Select a rating</option>
+                    <option value="1">1 = Poor</option>
+                    <option value="2">2 = Average</option>
+                    <option value="3">3 = Good</option>
+                    <option value="4">4 = Excellent</option>
+                    <option value="5">5 = Divine</option>
+                </select>
+            </div>
+
+            <div class="mb-2">
+                <label>Comment</label>
+                <textarea name="comment" class="form-control" required>Please leave a comment here</textarea>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Submit Review</button>
+            <p class="review-message mt-2"></p>
+        </form>
+    {% else %}
+        <p><a href="{% url 'home:login' %}">Login</a> to leave a review</p>
+    {% endif %}
+</div>

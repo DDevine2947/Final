@@ -1,8 +1,14 @@
 {% extends 'home/base.html' %}
 
+{% load static %}
+
 {% block title %}Products | AquaDevine Pools{% endblock %}
 
 {% block content %}
+
+{% block extra_js %}
+    <script src="{% static 'home/main.js' %}"></script>
+{% endblock %}
 
 <div class="container mt-5 mb-5">
 
@@ -63,6 +69,44 @@
         </div>
     </form>
 
+    {% if user.is_authenticated and recommended_products %}
+        <h2 class="mb-3">Recommended Products</h2>
+        <div class="row mb-5">
+            {% for product in recommended_products %}
+                <div class="col-md-4 mb-4">
+                    <div class="card h-100">
+
+                        {% if product.image %}
+                            <img src="{{ product.image.url }}" class="card-img-top" alt="{{ product.name }}">
+                        {% endif %}
+                        
+                        <div class="card-body">
+                            <h5 class="card-title">{{ product.name }}</h5>
+
+                            <p class="card-text">{{ product.description }}</p>
+
+                            <p class="card-text">
+                                Category: {{ product.category.name }}
+                            </p>
+
+                            <p class="card-text">
+                                Price: ${{ product.price }}
+                            </p>
+
+                            <form method="POST" action="{% url 'home:add_to_cart' product.id %}">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-primary">
+                                    Add to Cart
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <h2 class="mb-3">All Products</h2>
     <div class="row">
         {% for product in products %}
 
@@ -102,6 +146,8 @@
                             You need to login first
                         </a>
                     {% endif %}
+
+                    {% include 'home/reuse/review.html' %}
                 </div>
             </div>
         </div>

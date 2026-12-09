@@ -34,3 +34,78 @@ footer {
 .navbar .nav-link {
     color: white;
 }
+
+/* styling for my sign up page */
+
+.signup-container {
+    background-color: white;
+    max-width: 550px;
+    margin: auto;
+    padding: 35px;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.signup-container h1 {
+    color: #16354a;
+    font-weight: bold;
+}
+
+.signup-container p {
+    color: #555;
+}
+
+.signup-container .form-control {
+    padding: 10px;
+    border-radius: 6px;
+}
+
+.signup-container .btn {
+    padding: 11px;
+    font-weight: bold;
+}
+
+/* Homepage images */
+.home-hero {
+    padding: 80px 20px;
+    text-align: center;
+}
+
+.home-description {
+    max-width: 800px;
+    margin: auto;
+    line-height: 1.7;
+}
+
+.home-hero h1 {
+    font-weight: bold;
+}
+
+.home-hero p {
+    font-size: 18px;
+}
+
+.home-bottom {
+    padding: 50px 20px;
+    background-color: #d5eaf5;
+    margin-top: 40px;
+}
+
+/* Homepage cards */
+.home-bottom .btn {
+    margin-top: 10px;
+}
+
+.container .card-img-top {
+    height: 230px;
+    object-fit: cover;
+}
+
+.container .card {
+    border: none;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+}
+
+.container .card-body {
+    padding: 20px;
+}

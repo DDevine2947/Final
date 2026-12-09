@@ -2,17 +2,44 @@
 {% block title %}Sign Up | AquaDevine {% endblock %}
 {% block content %}
 <div class="container mt-5 mb-5">
-    <h1>Create Your Account</h1>
+    <div class="signup-container">
+        <h1 class="text-center mb-2">Create Your Account</h1>
+        <p class="text-center mb-4">
+            Join AquaDevine to be able to explore and purchase our pool supplies
+        </p>
 
-    <form method="POST">
-        {% csrf_token %}
+        <form method="POST">
+            {% csrf_token %}
 
-        {{ form }}
+            {% for field in form %}
+                <div class="mb-3">
+                    <label class="form-label">
+                        {{ field.label }}
+                    </label>
 
-        <button type="submit" class="btn btn-primary">
-            Submit
-        </button>
-    </form>
+                    {{ field }}
+
+                    {% for error in field.errors %}
+                        <p class="text-danger">{{ error }}</p>
+                    {% endfor %}
+
+                </div>
+            {% endfor %}
+
+            {% for error in form.non_field_errors %}
+                <p class="text-danger">{{ error }}</p>
+            {% endfor %}
+
+            <button type="submit" class="btn btn-primary w-100">
+                Create Your Account Now
+            </button>
+        </form>
+
+        <p class="text-center mt-3">
+            Already have an Account?
+            <a href="{% url 'home:login' %}">Login Here</a>
+        </p>
+    </div>
 </div>
 
 {% endblock %}
