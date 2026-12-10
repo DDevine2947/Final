@@ -1,0 +1,110 @@
+{% extends 'home/base.html' %}
+{% load static %}
+
+{% block title %}Admin Analytics | AquaDevine{% endblock %}
+
+{% block content %}
+
+<div class="container py-5">
+    <h1 class="mb-2">Analytics DashBoard</h1>
+    <p class="text-muted mb-4">Overview of the AquaDevine store activities</p>
+
+    <!-- summary cards-->
+     <div class="row g-4 mb-5">
+        <div class="col-md-6">
+            <div class="card shadow-sm p-4">
+                <h5>Total Orders</h5>
+                <h2 id="totalOrders">0</h2>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card shadow-sm p-4">
+                <h5>Total Revenue</h5>
+                <h2 id="totalRevenue">$0.00</h2>
+            </div>
+        </div>
+     </div>
+     <!--date filter-->
+     <div class="card shadow-sm p-4 mb-4">
+        <h5>Filter by Date</h5>
+        <form method="GET">
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label for="startDate" class="form-label">Start Date</label>
+                    <input type="date" name="start_date" id="startDate" class="form-control">
+                </div>
+
+                <div class="col-md-4">
+                    <label for="endDate" class="form-label">End Date</label>
+                    <input type="date" name="end_date" id="endDate" class="form-control">
+                </div>
+
+                <div class="col-md-4">
+                    <label for="category" class="form-label">Category</label>
+                    <select name="category" id="category" class="form-select">
+                        <option value="">All Categories</option>
+                        {% for category in categories %}
+                            <option value="{{ category.id }}">{{ category.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-md-4">
+                    <button type="submit" id="applyDateFilter" class="btn btn-primary w-100">
+                        Apply Filters
+                    </button>
+                </div>
+            </div>
+        </form>
+     </div>
+     <!--orders and revenue chart-->
+     <div class="card shadow-sm p-4 mb-5">
+        <h5>Orders and Revenue - last 30 days</h5>
+        <canvas id="ordersRevenueChart"></canvas>
+     </div>
+     <!--analytics section-->
+     <div class="row g-4">
+        <div class="col-md-6">
+            <div class="card shadow-sm p-4">
+                <h5>Top Selling Products</h5>
+                <div id="topProducts"></div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card shadow-sm p-4">
+                <h5>Highest Rated Products</h5>
+                <div id="topRated"></div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card shadow-sm p-4">
+                <h5>Most Searched Terms</h5>
+                <div id="topSearches"></div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card shadow-sm p-4">
+                <h5>Products With no Sales</h5>
+                <div id="noSales"></div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card shadow-sm p-4">
+                <h5>New User Registrations</h5>
+                <div id="newUsers"></div>
+            </div>
+        </div>
+     </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="{% static 'home/main.js' %}"></script>
+{% endblock %}

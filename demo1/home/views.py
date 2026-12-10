@@ -1,11 +1,17 @@
 from django.shortcuts import render
 from .models import Product, Category, Subcategory, shoppingCart, cartItem, Order, OrderItem, Review, searchHistory 
-from django.db.models import Q
+from django.db.models import Q, Count, Sum, Avg
 from django.shortcuts import render, redirect
 from .forms import signUpForm, ProfileForm
 from django.contrib.auth import authenticate, login, logout
-from django.contrib.auth.decorators import permission_required, login_required
+from django.contrib.auth.decorators import permission_required, login_required, user_passes_test
 from django.http import JsonResponse
+from django.utils import timezone
+from datetime import timedelta
+from django.contrib.auth.models import User
+from django.db.models.functions import TruncDate
+from django.utils.dateparse import parse_date
+
 # Create your views here.
 
 def home(request):
@@ -118,6 +124,80 @@ def user_logout(request):
 @login_required
 def dashboard(request):
     return render(request, 'home/dashboard.html')
+def is_admin(user):
+    return user.is_authenticated and user.is_staff
+
+@login_required
+@user_passes_test(is_admin)
+def analytics_data(request):
+
+    start_date = parse_date(request.GET.get('start_date', ''))
+    end_date = parse_date(request.GET.get('end_date', ''))
+    category_id = request.GET.get('category')
+    
+    total_orders = Order.objects.filter(completed=True).count()
+    total_revenue = Order.objects.filter(completed=True).aggregate(Sum('total'))['total__sum'] or 0
+    top_products = OrderItem.objects.filter(order__completed=True)
+    
+    if category_id:
+        top_products = top_products.filter(product__category_id=category_id)
+    
+    top_products = top_products.values('product__name').annotate(total_sold=Sum('quantity')).order_by('-total_sold')[:5]
+
+
+    top_rated = Review.objects.all()
+
+    if category_id:
+        top_rated = top_rated.filter(product__category_id=category_id)
+
+    top_rated = top_rated.values('product__name').annotate(average_rating=Avg('rating'), total_reviews=Count('id')).order_by('-average_rating')[:5]
+
+    top_searches = searchHistory.objects.values('search_query').annotate(total_searches=Count('id')).order_by('-total_searches')[:5]
+
+    no_sales = Product.objects.all()
+
+    if category_id:
+        no_sales = no_sales.filter(category_id=category_id)
+
+    no_sales = no_sales.annotate(total_sold=Sum('orderitem__quantity',filter=Q(orderitem__order__completed=True))).filter(total_sold__isnull=True).values('name')
+
+    new_users = User.objects.values('date_joined__date').annotate(total_users=Count('id')).order_by('date_joined__date')
+
+    last_30_days = timezone.now() - timedelta(days=30)
+
+    daily_orders = Order.objects.filter(completed=True)
+
+    if start_date:
+        daily_orders = daily_orders.filter(date_ordered__date__gte=start_date)
+    
+    if end_date:
+        daily_orders = daily_orders.filter(date_ordered__date__lte=end_date)
+
+    if not start_date and not end_date:
+        daily_orders = daily_orders.filter(date_ordered__gte=last_30_days)
+
+    daily_orders = daily_orders.annotate(order_date=TruncDate('date_ordered')).values('order_date').annotate(total_orders=Count('id'), total_revenue=Sum('total')).order_by('order_date')
+
+    return JsonResponse({
+        'total_orders': total_orders,
+        'total_revenue': float(total_revenue),
+        'top_products': list(top_products),
+        'top_rated': list(top_rated),
+        'top_searches': list(top_searches),
+        'no_sales': list(no_sales),
+        'new_users': list(new_users),
+        'daily_orders': list(daily_orders),
+        
+    })
+
+@login_required
+@user_passes_test(is_admin)
+def analytics_page(request):
+    categories = Category.objects.all()
+
+    return render(request, 'home/analyticsData.html', {
+        'categories': categories
+    })
 
 @login_required
 @permission_required('home.view_product', raise_exception=True)

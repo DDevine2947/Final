@@ -28,4 +28,6 @@ urlpatterns = [
     path('order-history/', views.order_history, name='order_history'),
     path('add-review/<int:product_id>/', views.add_review, name='add_review' ),
     path('contact/', views.contact, name='contact'),
+    path('analytics-data/', views.analytics_data, name='analytics_data'),
+    path('analytics/', views.analytics_page, name='analytics'),
 ]
