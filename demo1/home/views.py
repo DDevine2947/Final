@@ -475,3 +475,9 @@ def add_review(request, product_id):
 
 def contact(request):
     return render(request, 'home/contact.html')
+
+def custom_404(request, exception):
+    return render(request, 'home/404.html', status=404)
+
+def custom_500(request):
+    return render(request, 'home/500.html', status=500)
