@@ -34,6 +34,18 @@
                                 </a>
                             {% endif %}
                         </li>
+
+                        <li class="nav-item">
+                            {% if user.is_authenticated and user.is_staff %}
+                                <a class="nav-link" href="{% url 'home:analytics' %}">Analytics Data</a>
+                            {% endif %}
+                        </li>
+
+                        <li class="nav-item">
+                            {% if user.is_authenticated %}
+                                <a class="nav-link" href="{% url 'home:cart' %}">Cart</a>
+                            {% endif %}
+                        </li>
                         
                     
                         <li class="nav-item">
@@ -51,11 +63,7 @@
                             {% endif %}
                         </li>
 
-                        <li class="nav-item">
-                            {% if user.is_authenticated %}
-                                <a class="nav-link" href="{% url 'home:cart' %}">Cart</a>
-                            {% endif %}
-                        </li>
+
                     </ul>
               </div>
         </div>
